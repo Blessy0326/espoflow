@@ -11,6 +11,17 @@ Done:   created contact "Lukas Becker"
         https://demo.espocrm.com/#Contact/view/9d7c69403d8d3c55e
 ```
 
+Tested on 2026-12-18 against the public demo, starting from a spoken command ([sample-command.wav](docs/sample-command.wav)):
+
+```
+Heard: "create a contact name grace kelly"
+Plan:  Create contact Grace Kelly on https://demo.espocrm.com
+Done:  created contact "Grace Kelly"
+       https://demo.us.espocrm.com/#Contact/view/fd36b751b6e64bd60
+```
+
+![Contact created in the EspoCRM demo](docs/demo-contact-created.png)
+
 ## How it works
 
 1. **Hear:** [Vosk](https://alphacephei.com/vosk/) turns speech into text, offline, on your machine. Input comes from the microphone or a WAV file.
@@ -23,7 +34,7 @@ Everything it uses is free and open source: Vosk (Apache 2.0), Playwright (Apach
 ## Setup
 
 1. Install Java 21, Maven and Google Chrome.
-2. Download the small English Vosk model (about 40 MB), [`vosk-model-small-en-us-0.15`](https://alphacephei.com/vosk/models), and unzip it into a folder named `vosk-model` next to where you run the agent.
+2. Download a free English Vosk model from [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models) and unzip it into a folder named `vosk-model` next to where you run the agent. `vosk-model-small-en-us-0.15` (40 MB) is quick to try; `vosk-model-en-us-0.22-lgraph` (128 MB) hears names and emails noticeably better.
 3. Build the agent:
 
    ```bash
@@ -32,11 +43,16 @@ Everything it uses is free and open source: Vosk (Apache 2.0), Playwright (Apach
 
 ## Run it
 
-Speak into the microphone (press Enter when you finish speaking):
+Speak into the microphone (press Enter when you finish speaking). The public demo logs you in automatically, so no username or password is needed:
 
 ```bash
-java -jar espoflow-voice/target/espoflow-voice.jar \
-  --url https://demo.espocrm.com --user <demo user> --password <demo password> --headed
+java -jar espoflow-voice/target/espoflow-voice.jar --headed --slow-mo 300
+```
+
+Try the included sample recording:
+
+```bash
+java -jar espoflow-voice/target/espoflow-voice.jar --wav espoflow-voice/docs/sample-command.wav
 ```
 
 Other ways to give the command:
@@ -79,3 +95,10 @@ Sentences that start with "create", "add" or "new" followed by "contact", then a
 - "new contact lukas becker phone plus four nine one five one double two three"
 
 Anything else gets a short help message, and nothing happens in EspoCRM.
+
+Before saving, the agent shows what it heard and asks "Go ahead?", so a misheard name can be cancelled. If EspoCRM rejects a value (for example an invalid phone number) or finds a possible duplicate, the agent stops and says why.
+
+## Known limits
+
+- Speech recognition sometimes mishears unusual names and spoken email addresses. The confirmation step catches these, and the larger model helps.
+- It handles one workflow: creating a contact. Moving an opportunity to another stage would be the next one to add.

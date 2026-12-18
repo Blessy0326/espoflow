@@ -17,7 +17,7 @@ public final class EspoBrowserAgent implements AutoCloseable {
 
   private static final Pattern RECORD_URL = Pattern.compile(".*#Contact/view/([A-Za-z0-9]+).*");
 
-  private final String baseUrl;
+  private String baseUrl;
   private final Playwright playwright;
   private final Browser browser;
   private final Page page;
@@ -57,10 +57,14 @@ public final class EspoBrowserAgent implements AutoCloseable {
   public void login(String username, String password) {
     page.navigate(baseUrl + "/");
     Locator loginButton = page.locator("#btn-login");
-    Locator appShell = page.locator("#header .navbar, #navbar");
+    Locator appShell = page.locator("#header a[href='#Contact'], #header a.navbar-brand");
     loginButton.or(appShell).first().waitFor();
+    // The site may redirect (the public demo moves to a regional server), so keep the real one.
+    java.net.URI landed = java.net.URI.create(page.url());
+    baseUrl =
+        landed.getScheme() + "://" + landed.getAuthority() + landed.getPath().replaceAll("/+$", "");
     if (!loginButton.isVisible()) {
-      return; // Already logged in, as on some demo setups.
+      return; // Already logged in, as on the public demo.
     }
     if (username != null && !username.isBlank()) {
       page.fill("#field-userName", username);
@@ -106,7 +110,7 @@ public final class EspoBrowserAgent implements AutoCloseable {
     duplicateDialog.or(savedTitle).or(validationError).first().waitFor();
     if (validationError.first().isVisible() && !savedTitle.isVisible()) {
       page.waitForTimeout(500); // the field's own message appears just after the alert
-      Locator message = page.locator(".record .popover");
+      Locator message = page.locator(".popover");
       String text =
           message.count() > 0
               ? message.first().innerText().strip()
