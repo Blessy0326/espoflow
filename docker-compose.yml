@@ -1,5 +1,5 @@
-# Local development stack for EspoFlow.
-# Starts a fresh EspoCRM (with its database and cron daemon) plus PostgreSQL for EspoFlow.
+# A local EspoCRM for trying and testing the voice agent.
+# Starts a fresh EspoCRM with its database and job runner.
 #   docker compose up -d
 # EspoCRM:  http://localhost:8081  (admin / see ESPOCRM_ADMIN_PASSWORD below)
 # Values here are for local development only. Never reuse them on a real server.
@@ -50,20 +50,8 @@ services:
     volumes_from:
       - espocrm
 
-  espoflow-db:
-    image: postgres:17
-    environment:
-      POSTGRES_DB: espoflow
-      POSTGRES_USER: espoflow
-      POSTGRES_PASSWORD: espoflow_password
-    volumes:
-      - espoflow-db:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-
 volumes:
   espocrm-db:
   espocrm-data:
   espocrm-custom:
   espocrm-custom-client:
-  espoflow-db:

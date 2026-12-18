@@ -48,8 +48,8 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
         run: |
-          mvn -B -q -pl espoflow-voice -am package -DskipTests
-          java -jar espoflow-voice/target/espoflow-voice.jar \
+          mvn -B -q package -DskipTests
+          java -jar target/espoflow-voice.jar \
             --url http://localhost:8081 --user admin --password admin_password --yes \
             --text "create a contact named ci tester with email ci at example dot com" \
             --screenshot contact.png
