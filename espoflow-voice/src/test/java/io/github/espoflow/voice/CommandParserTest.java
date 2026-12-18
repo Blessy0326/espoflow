@@ -36,6 +36,15 @@ class CommandParserTest {
   }
 
   @Test
+  void toleratesCommonMishearings() {
+    assertThat(
+            parser.parse(
+                "create or contact names lucas miller with email lucas and example dot com"
+                    + " and phone plus one two zero two five five five zero one for free"))
+        .contains(new CreateContactCommand("Lucas", "Miller", "lucas@example.com", "+12025550143"));
+  }
+
+  @Test
   void ignoresOtherRequests() {
     assertThat(parser.parse("move the opportunity to closed won")).isEmpty();
     assertThat(parser.parse("create contact")).isEmpty();

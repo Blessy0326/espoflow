@@ -25,7 +25,7 @@ public final class CommandParser {
 
   private static final Pattern INTENT =
       Pattern.compile(
-          "^(?:please\\s+)?(?:create|add|make|new|save)\\s+(?:a\\s+)?(?:new\\s+)?contact\\b(.*)$");
+          "^(?:please\\s+)?(?:create|add|make|new|save)\\s+(?:(?:a|an|or|uh)\\s+)?(?:new\\s+)?contact\\b(.*)$");
 
   private static final Pattern FIELD_KEYWORD =
       Pattern.compile("\\b(?:(?:and\\s+)?(?:with\\s+)?(?:an?\\s+)?(email|phone|mobile))\\b");
@@ -43,9 +43,19 @@ public final class CommandParser {
           Map.entry("six", "6"),
           Map.entry("seven", "7"),
           Map.entry("eight", "8"),
-          Map.entry("nine", "9"));
+          Map.entry("nine", "9"),
+          // Words speech recognizers often hear instead of digits.
+          Map.entry("won", "1"),
+          Map.entry("to", "2"),
+          Map.entry("too", "2"),
+          Map.entry("tree", "3"),
+          Map.entry("free", "3"),
+          Map.entry("for", "4"),
+          Map.entry("fore", "4"),
+          Map.entry("ate", "8"));
 
-  private static final List<String> NAME_FILLERS = List.of("named", "called", "for", "with name");
+  private static final List<String> NAME_FILLERS =
+      List.of("named", "name", "names", "called", "for", "with name");
 
   /** Returns the command, or empty if the sentence is not a "create contact" request. */
   public Optional<CreateContactCommand> parse(String utterance) {
@@ -105,6 +115,9 @@ public final class CommandParser {
   /** "john dot smith at example dot com" becomes "john.smith@example.com". */
   static String spokenEmail(String value) {
     String v = " " + value.strip() + " ";
+    if (!v.contains(" at ") && !v.contains("@") && v.contains(" and ")) {
+      v = v.replaceFirst(" and ", " at "); // "at" is often heard as "and"
+    }
     v = v.replace(" at ", "@").replace(" dot ", ".").replace(" underscore ", "_");
     v = v.replace(" dash ", "-").replace(" hyphen ", "-");
     StringBuilder out = new StringBuilder();

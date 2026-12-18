@@ -62,6 +62,10 @@ public final class VoiceAgent {
       EspoBrowserAgent.CreatedRecord record;
       try {
         record = agent.createContact(command.get(), o.allowDuplicates);
+      } catch (EspoBrowserAgent.ValidationException e) {
+        System.out.println("Stopped: " + e.getMessage());
+        System.exit(3);
+        return;
       } catch (EspoBrowserAgent.DuplicateException e) {
         System.out.println("Stopped: " + e.getMessage());
         System.out.println("         Run again with --allow-duplicates to create it anyway.");

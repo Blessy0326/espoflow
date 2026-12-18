@@ -25,6 +25,13 @@ public final class EspoBrowserAgent implements AutoCloseable {
   /** Result of a created record. */
   public record CreatedRecord(String id, String url, String displayedName) {}
 
+  /** Thrown when EspoCRM rejects a value in the form, such as an invalid phone number. */
+  public static final class ValidationException extends RuntimeException {
+    ValidationException(String message) {
+      super("EspoCRM rejected the form: " + message + ". Nothing was saved.");
+    }
+  }
+
   /** Thrown when EspoCRM warns that the contact may already exist. */
   public static final class DuplicateException extends RuntimeException {
     DuplicateException() {
@@ -95,7 +102,17 @@ public final class EspoBrowserAgent implements AutoCloseable {
     // EspoCRM either opens the new record or asks about a possible duplicate.
     Locator duplicateDialog = page.locator(".modal-dialog button[data-name='save']");
     Locator savedTitle = page.locator(".page-header .header-title .title");
-    duplicateDialog.or(savedTitle).first().waitFor();
+    Locator validationError = page.locator(".record .popover, .alert-danger");
+    duplicateDialog.or(savedTitle).or(validationError).first().waitFor();
+    if (validationError.first().isVisible() && !savedTitle.isVisible()) {
+      page.waitForTimeout(500); // the field's own message appears just after the alert
+      Locator message = page.locator(".record .popover");
+      String text =
+          message.count() > 0
+              ? message.first().innerText().strip()
+              : validationError.first().innerText().strip();
+      throw new ValidationException(text);
+    }
     if (duplicateDialog.isVisible()) {
       if (!allowDuplicates) {
         page.locator(".modal-dialog button[data-name='cancel']").click();
