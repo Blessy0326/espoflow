@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Scanner;
 
 /**
  * Command-line voice agent: listen, understand, act in the EspoCRM UI, confirm.
@@ -18,6 +17,11 @@ import java.util.Scanner;
  * </pre>
  */
 public final class VoiceAgent {
+
+  /** One shared reader for the keyboard, so prompts never see input meant for another prompt. */
+  private static final java.io.BufferedReader CONSOLE =
+      new java.io.BufferedReader(
+          new java.io.InputStreamReader(System.in, java.nio.charset.StandardCharsets.UTF_8));
 
   private VoiceAgent() {}
 
@@ -90,15 +94,27 @@ public final class VoiceAgent {
         return stt.transcribe(o.wav);
       }
       System.out.println("Listening... say your command, then press Enter.");
-      return stt.listen(System.in);
+      return stt.listen(CONSOLE);
     }
   }
 
-  private static boolean confirm() {
-    System.out.print("Go ahead? [Y/n] ");
-    Scanner in = new Scanner(System.in);
-    String answer = in.hasNextLine() ? in.nextLine().strip().toLowerCase() : "";
-    return answer.isEmpty() || answer.startsWith("y");
+  /** Asks before saving. Only an explicit "y" or "yes" goes ahead; anything else cancels. */
+  static boolean confirm() throws IOException {
+    while (true) {
+      System.out.print("Go ahead? Type y or n, then Enter: ");
+      System.out.flush();
+      String line = CONSOLE.readLine();
+      if (line == null) {
+        return false;
+      }
+      String answer = line.strip().toLowerCase(java.util.Locale.ROOT);
+      if (answer.equals("y") || answer.equals("yes")) {
+        return true;
+      }
+      if (answer.equals("n") || answer.equals("no")) {
+        return false;
+      }
+    }
   }
 
   /** Command-line options; each one can also come from an environment variable. */

@@ -57,8 +57,13 @@ public final class SpeechToText implements AutoCloseable {
     }
   }
 
-  /** Records from the default microphone until Enter is pressed, then transcribes it. */
-  public String listen(InputStream stopSignal) throws IOException {
+  /**
+   * Records from the default microphone until Enter is pressed, then transcribes it.
+   *
+   * @param console where Enter is read from; the whole line is consumed, so no stray characters
+   *     (such as the {@code \n} of a Windows {@code \r\n}) are left for the next prompt
+   */
+  public String listen(java.io.BufferedReader console) throws IOException {
     TargetDataLine line;
     try {
       line = AudioSystem.getTargetDataLine(FORMAT);
@@ -82,7 +87,7 @@ public final class SpeechToText implements AutoCloseable {
             "mic-reader");
     line.start();
     reader.start();
-    stopSignal.read();
+    console.readLine();
     recording.set(false);
     line.stop();
     line.close();

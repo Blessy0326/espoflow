@@ -96,7 +96,7 @@ Sentences that start with "create", "add" or "new" followed by "contact", then a
 
 Anything else gets a short help message, and nothing happens in EspoCRM.
 
-Before saving, the agent shows what it heard and asks "Go ahead?", so a misheard name can be cancelled. If EspoCRM rejects a value (for example an invalid phone number) or finds a possible duplicate, the agent stops and says why.
+Before saving, the agent shows what it heard and asks "Go ahead?". It saves only if you type `y`, so a misheard name can be cancelled. If EspoCRM rejects a value (for example an invalid phone number) or finds a possible duplicate, the agent stops and says why.
 
 ## Known limits
 
