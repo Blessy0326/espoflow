@@ -1,0 +1,69 @@
+# Local development stack for EspoFlow.
+# Starts a fresh EspoCRM (with its database and cron daemon) plus PostgreSQL for EspoFlow.
+#   docker compose up -d
+# EspoCRM:  http://localhost:8081  (admin / see ESPOCRM_ADMIN_PASSWORD below)
+# Values here are for local development only. Never reuse them on a real server.
+
+services:
+  espocrm-db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root_password
+      MARIADB_DATABASE: espocrm
+      MARIADB_USER: espocrm
+      MARIADB_PASSWORD: espocrm_password
+    volumes:
+      - espocrm-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  espocrm:
+    image: espocrm/espocrm:latest
+    depends_on:
+      espocrm-db:
+        condition: service_healthy
+    environment:
+      ESPOCRM_DATABASE_PLATFORM: Mysql
+      ESPOCRM_DATABASE_HOST: espocrm-db
+      ESPOCRM_DATABASE_USER: espocrm
+      ESPOCRM_DATABASE_PASSWORD: espocrm_password
+      ESPOCRM_ADMIN_USERNAME: admin
+      ESPOCRM_ADMIN_PASSWORD: admin_password
+      ESPOCRM_SITE_URL: http://localhost:8081
+    volumes:
+      - espocrm-data:/var/www/html/data
+      - espocrm-custom:/var/www/html/custom
+      - espocrm-custom-client:/var/www/html/client/custom
+    ports:
+      - "8081:80"
+
+  # Runs EspoCRM's scheduled jobs, including "Process Webhook Queue",
+  # which is what actually sends webhooks to EspoFlow.
+  espocrm-daemon:
+    image: espocrm/espocrm:latest
+    depends_on:
+      - espocrm
+    entrypoint: docker-daemon.sh
+    volumes_from:
+      - espocrm
+
+  espoflow-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: espoflow
+      POSTGRES_USER: espoflow
+      POSTGRES_PASSWORD: espoflow_password
+    volumes:
+      - espoflow-db:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  espocrm-db:
+  espocrm-data:
+  espocrm-custom:
+  espocrm-custom-client:
+  espoflow-db:

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: mvn -B verify
+
+  compose:
+    # Checks that the local EspoCRM stack starts and its API answers.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start stack
+        run: docker compose up -d
+      - name: Wait for the EspoCRM API
+        run: |
+          auth=$(printf 'admin:admin_password' | base64)
+          for i in $(seq 1 30); do
+            if curl -sf -H "Espo-Authorization: $auth" http://localhost:8081/api/v1/App/user > /dev/null; then
+              echo "EspoCRM API is up"; exit 0
+            fi
+            sleep 10
+          done
+          docker compose logs espocrm
+          exit 1
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v

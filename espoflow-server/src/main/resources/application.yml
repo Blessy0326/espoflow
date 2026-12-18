@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: espoflow-server
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+espoflow:
+  espo:
+    base-url: ${ESPO_BASE_URL:http://localhost:8081}
