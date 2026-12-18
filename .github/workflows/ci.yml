@@ -21,8 +21,8 @@ jobs:
       - name: Build and test
         run: mvn -B verify
 
-  compose:
-    # Checks that the local EspoCRM stack starts and its API answers.
+  e2e:
+    # Starts a real EspoCRM and has the voice agent create a contact through its UI.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +39,31 @@ jobs:
           done
           docker compose logs espocrm
           exit 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Voice agent creates a contact through the browser
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: |
+          mvn -B -q -pl espoflow-voice -am package -DskipTests
+          java -jar espoflow-voice/target/espoflow-voice.jar \
+            --url http://localhost:8081 --user admin --password admin_password --yes \
+            --text "create a contact named ci tester with email ci at example dot com" \
+            --screenshot contact.png
+          auth=$(printf 'admin:admin_password' | base64)
+          curl -sf -H "Espo-Authorization: $auth" \
+            "http://localhost:8081/api/v1/Contact?where%5B0%5D%5Btype%5D=equals&where%5B0%5D%5Battribute%5D=lastName&where%5B0%5D%5Bvalue%5D=Tester" \
+            | grep -q '"emailAddress":"ci@example.com"'
+          echo "Contact found in EspoCRM"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-agent-screenshot
+          path: contact.png
+          if-no-files-found: ignore
       - name: Stop stack
         if: always()
         run: docker compose down -v

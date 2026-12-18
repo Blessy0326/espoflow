@@ -1,0 +1,43 @@
+package io.github.espoflow.voice;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class CommandParserTest {
+
+  private final CommandParser parser = new CommandParser();
+
+  @Test
+  void parsesNameOnly() {
+    assertThat(parser.parse("create a contact named john smith"))
+        .contains(new CreateContactCommand("John", "Smith", "", ""));
+  }
+
+  @Test
+  void parsesSpokenEmailAndPhone() {
+    assertThat(
+            parser.parse(
+                "add new contact anna meyer with email anna dot meyer at example dot com"
+                    + " and phone plus four nine one five one double two three"))
+        .contains(new CreateContactCommand("Anna", "Meyer", "anna.meyer@example.com", "+49151223"));
+  }
+
+  @Test
+  void parsesTypedValues() {
+    assertThat(parser.parse("Create contact John Smith, email john@example.com, phone 555 1234."))
+        .contains(new CreateContactCommand("John", "Smith", "john@example.com", "5551234"));
+  }
+
+  @Test
+  void singleNameBecomesLastName() {
+    assertThat(parser.parse("create contact called madonna"))
+        .contains(new CreateContactCommand("", "Madonna", "", ""));
+  }
+
+  @Test
+  void ignoresOtherRequests() {
+    assertThat(parser.parse("move the opportunity to closed won")).isEmpty();
+    assertThat(parser.parse("create contact")).isEmpty();
+  }
+}

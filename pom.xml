@@ -22,6 +22,7 @@
   <modules>
     <module>espoflow-sdk</module>
     <module>espoflow-server</module>
+    <module>espoflow-voice</module>
   </modules>
 
   <properties>

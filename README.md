@@ -2,12 +2,13 @@
 
 EspoFlow is an open source Java toolkit that works alongside an existing [EspoCRM](https://www.espocrm.com/) install. It is not a CRM. It talks to EspoCRM only through its REST API and webhooks.
 
-It has two parts:
+It has three parts:
 
+- **`espoflow-voice`**: a voice-driven agent that operates the EspoCRM web UI through a browser. Say "create a contact named Anna Meyer" and it fills in and saves the form. See [espoflow-voice/README.md](espoflow-voice/README.md).
 - **`espoflow-sdk`**: a typed Java client for the EspoCRM REST API, with API key and HMAC auth, CRUD, search and webhook signature checks.
 - **`espoflow-server`**: a Spring Boot service that receives EspoCRM webhooks and runs automation rules written in YAML, such as creating a follow-up task or sending a Telegram message.
 
-> Status: early development (milestone 1, project setup).
+> Status: early development. The voice agent prototype works end to end for creating contacts.
 
 ## Requirements
 
