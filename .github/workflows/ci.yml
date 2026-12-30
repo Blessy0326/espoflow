@@ -58,6 +58,17 @@ jobs:
             "http://localhost:8081/api/v1/Contact?where%5B0%5D%5Btype%5D=equals&where%5B0%5D%5Battribute%5D=lastName&where%5B0%5D%5Bvalue%5D=Tester" \
             | grep -q '"emailAddress":"ci@example.com"'
           echo "Contact found in EspoCRM"
+      - name: Chat page creates a contact
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: |
+          java -jar target/espoflow-voice.jar --serve --url http://localhost:8081 \
+            --user admin --password admin_password > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/api/config && break; sleep 2; done
+          curl -sf http://localhost:8080/ | grep -q "EspoFlow"
+          reply=$(curl -sf -X POST --data-binary "create a contact named chat tester" http://localhost:8080/api/command)
+          echo "$reply"
+          echo "$reply" | grep -q '"status":"created"'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

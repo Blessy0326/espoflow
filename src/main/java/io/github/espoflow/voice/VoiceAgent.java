@@ -14,6 +14,7 @@ import java.util.Optional;
  * java -jar espoflow-voice.jar                         # speak into the microphone
  * java -jar espoflow-voice.jar --wav command.wav       # use a recorded command
  * java -jar espoflow-voice.jar --text "create contact john smith"   # skip speech
+ * java -jar espoflow-voice.jar --serve               # chat web page on localhost:8080
  * </pre>
  */
 public final class VoiceAgent {
@@ -29,6 +30,10 @@ public final class VoiceAgent {
     Options o = Options.parse(args);
     if (o.help) {
       System.out.println(Options.USAGE);
+      return;
+    }
+    if (o.serve) {
+      new WebServer(o).start();
       return;
     }
 
@@ -123,6 +128,8 @@ public final class VoiceAgent {
         """
         Usage: java -jar espoflow-voice.jar [options]
 
+          --serve              Start the chat web page instead (http://localhost:8080)
+          --port <n>           Port for --serve (default 8080)
           --url <url>          EspoCRM site (env ESPO_URL, default https://demo.espocrm.com)
           --user <name>        Username (env ESPO_USER)
           --password <pw>      Password (env ESPO_PASSWORD)
@@ -149,6 +156,8 @@ public final class VoiceAgent {
     boolean dryRun;
     boolean headed;
     boolean help;
+    boolean serve;
+    int port = 8080;
     double slowMo;
 
     static Options parse(String[] args) {
@@ -170,6 +179,8 @@ public final class VoiceAgent {
           case "--allow-duplicates" -> o.allowDuplicates = true;
           case "--headed" -> o.headed = true;
           case "--help", "-h" -> o.help = true;
+          case "--serve" -> o.serve = true;
+          case "--port" -> o.port = Integer.parseInt(a.get(++i));
           default -> throw new IllegalArgumentException("Unknown option: " + arg + "\n" + USAGE);
         }
       }

@@ -57,6 +57,18 @@ public final class SpeechToText implements AutoCloseable {
     }
   }
 
+  /** Transcribes WAV audio held in memory, such as a recording uploaded from a web page. */
+  public String transcribe(byte[] wav) throws IOException {
+    try (AudioInputStream original =
+            AudioSystem.getAudioInputStream(
+                new BufferedInputStream(new java.io.ByteArrayInputStream(wav)));
+        AudioInputStream pcm = toRecognizerFormat(original)) {
+      return recognize(pcm);
+    } catch (UnsupportedAudioFileException e) {
+      throw new IOException("The recording is not a WAV file.", e);
+    }
+  }
+
   /**
    * Records from the default microphone until Enter is pressed, then transcribes it.
    *

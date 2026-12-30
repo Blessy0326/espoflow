@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EspoFlow</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">◆</span> EspoFlow</div>
+    <div class="status" id="status">Connecting…</div>
+  </header>
+
+  <main id="chat" class="chat" aria-live="polite">
+    <section class="welcome" id="welcome">
+      <h1>Who should I add to EspoCRM?</h1>
+      <p>Press the microphone and say a command, or type it. You'll see what I heard before anything is saved.</p>
+      <div class="examples">
+        <button type="button" class="example">Create a contact named Anna Taylor</button>
+        <button type="button" class="example">Add contact Ravi Kumar with email ravi at gmail dot com</button>
+        <button type="button" class="example">New contact Lena Fischer phone plus four nine one five one two three four five six seven</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="composer-wrap">
+    <form class="composer" id="composer" autocomplete="off">
+      <button type="button" class="icon-btn mic" id="mic" title="Speak a command" aria-label="Speak a command">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="Say or type a command, e.g. create a contact named Anna Taylor"></textarea>
+      <button type="submit" class="icon-btn send" id="send" title="Create (Enter)" aria-label="Send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+      </button>
+    </form>
+    <div class="hint" id="hint">Enter to send · Shift+Enter for a new line</div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

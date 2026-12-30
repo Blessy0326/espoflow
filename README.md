@@ -22,6 +22,26 @@ Done:  created contact "Grace Kelly"
 
 ![Contact created in the EspoCRM demo](docs/demo-contact-created.png)
 
+## Chat web page
+
+The agent also comes with a chat-style page, like ChatGPT or Claude. Start it with:
+
+```bash
+java -jar target/espoflow-voice.jar --serve
+```
+
+Then open http://localhost:8080 in your browser.
+
+1. Press the microphone, say your command, and press it again when you're done. You can also just type.
+2. The transcript appears in the message box. **Nothing is saved yet.** Read it and fix anything that was misheard.
+3. Press **Enter**. The agent creates the contact in EspoCRM and replies with a link to it.
+
+| Review the transcript | Contact created |
+| --- | --- |
+| ![Transcript waiting in the message box](docs/chat-review-transcript.png) | ![Reply with a link to the new contact](docs/chat-contact-created.png) |
+
+`--serve` works with the same options as the command line, such as `--url`, `--user`, `--password`, `--model` and `--headed`. Add `--port 9090` to use another port. The page only listens on your own computer (localhost).
+
 ## How it works
 
 1. **Hear:** [Vosk](https://alphacephei.com/vosk/) turns speech into text, offline, on your machine. Input comes from the microphone or a WAV file.
@@ -83,6 +103,7 @@ java -jar target/espoflow-voice.jar \
 | `--allow-duplicates` | Save even if EspoCRM finds a possible duplicate |
 | `--headed`, `--slow-mo <ms>` | Show the browser, and slow it down for a live demo |
 | `--screenshot <file>` | Save a picture of the created record |
+| `--serve`, `--port <n>` | Start the chat web page instead (default port 8080) |
 
 The agent uses your installed Chrome. To use a different browser, set `ESPOFLOW_BROWSER_CHANNEL` (for example `msedge`, or `bundled` for Playwright's own Chromium).
 
