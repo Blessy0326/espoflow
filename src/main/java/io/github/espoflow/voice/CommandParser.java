@@ -23,9 +23,21 @@ import java.util.regex.Pattern;
  */
 public final class CommandParser {
 
+  /** A clear request: "create a contact ...", "add new contact ...". */
   private static final Pattern INTENT =
       Pattern.compile(
-          "^(?:please\\s+)?(?:create|add|make|new|save)\\s+(?:(?:a|an|or|uh)\\s+)?(?:new\\s+)?contact\\b(.*)$");
+          "^(?:please\\s+)?(?:create|add|make|new|save)\\s+(?:(?:a|an|or|uh|the)\\s+)?(?:new\\s+)?"
+              + "contact\\b(.*)$");
+
+  /**
+   * Fallback when the first words were misheard ("three eight the contact named anna taylor"):
+   * anything before "contact", as long as the words after it give a name. The user still reviews
+   * the text before it is sent, so this only saves them retyping the start.
+   */
+  private static final Pattern LOOSE_INTENT =
+      Pattern.compile(
+          "^(?!.*\\b(?:delete|remove|update|edit|change|move|find|search|show|open|list)\\b)"
+              + "(?:\\S+\\s+){0,4}?contact\\s+((?:named|name|names|called)\\s+.+)$");
 
   private static final Pattern FIELD_KEYWORD =
       Pattern.compile("\\b(?:(?:and\\s+)?(?:with\\s+)?(?:an?\\s+)?(email|phone|mobile))\\b");
@@ -66,7 +78,10 @@ public final class CommandParser {
     text = text.replaceAll("\\s+", " ").replaceAll("\\.$", "");
     Matcher intent = INTENT.matcher(text);
     if (!intent.matches()) {
-      return Optional.empty();
+      intent = LOOSE_INTENT.matcher(text);
+      if (!intent.matches()) {
+        return Optional.empty();
+      }
     }
     String rest = intent.group(1).strip();
 

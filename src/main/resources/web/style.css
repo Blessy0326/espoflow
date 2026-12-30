@@ -61,3 +61,4 @@ textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger) 25%, transparent); } }
 .hint { max-width: 760px; margin: 6px auto 0; text-align: center; color: var(--muted); font-size: 12px; }
 .hint.review { color: var(--accent); font-weight: 600; }
+.linkish { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0 0 0 6px; text-decoration: underline; }

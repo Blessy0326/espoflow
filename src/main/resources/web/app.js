@@ -98,7 +98,8 @@
     if (busy) return;
     let stream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+      // Raw audio works best for speech recognition; browser noise suppression can blur words.
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
     } catch (err) {
       hint.textContent = "Microphone not available: " + err.message; return;
     }
@@ -106,21 +107,28 @@
     const source = ctx.createMediaStreamSource(stream);
     const processor = ctx.createScriptProcessor(4096, 1, 1);
     const chunks = [];
-    processor.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-    source.connect(processor); processor.connect(ctx.destination);
-    const started = Date.now();
-    const timer = setInterval(() => {
-      const s = Math.floor((Date.now() - started) / 1000);
-      hint.textContent = "Listening… " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " · press the mic again when you're done";
-    }, 250);
-    recorder = { stream, ctx, source, processor, chunks, timer };
+    let started = 0;
+    reviewMode(false);
+    hint.textContent = "Starting the microphone… wait a moment";
     micBtn.classList.add("recording"); micBtn.title = "Stop recording";
-    hint.textContent = "Listening… press the mic again when you're done";
-    reviewMode(false); hint.textContent = "Listening…";
+    // Only ask the user to speak once audio is really flowing, so the first word isn't cut off.
+    processor.onaudioprocess = (e) => {
+      chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      if (!started && chunks.length >= 3) started = Date.now();
+    };
+    source.connect(processor); processor.connect(ctx.destination);
+    const timer = setInterval(() => {
+      if (!started) return;
+      const s = Math.floor((Date.now() - started) / 1000);
+      hint.textContent = "\u25CF Listening, speak now… " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " · press the mic again when you're done";
+    }, 200);
+    recorder = { stream, ctx, source, processor, chunks, timer };
   }
 
   async function stopRecording() {
     const r = recorder; recorder = null;
+    hint.textContent = "Finishing…";
+    await new Promise((ok) => setTimeout(ok, 400)); // keep the tail of the last word
     clearInterval(r.timer);
     r.processor.disconnect(); r.source.disconnect();
     r.stream.getTracks().forEach((t) => t.stop());
@@ -132,14 +140,27 @@
       const res = await fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || res.statusText);
-      if (!data.text) { hint.textContent = "I didn't catch anything. Try again, a little closer to the mic."; return; }
+      if (!data.text) { hint.textContent = "I didn't catch anything. Try again, a little closer to the mic."; addPlayback(wav); return; }
       setInput(data.text);
       reviewMode(true); // nothing is sent until the user presses Enter
+      addPlayback(wav);
     } catch (err) {
       hint.textContent = "Could not transcribe: " + err.message;
     } finally {
       micBtn.disabled = false; sendBtn.disabled = false;
     }
+  }
+
+  // Lets the user hear exactly what the server received, to tell a mic problem from a model problem.
+  let lastUrl = null;
+  function addPlayback(wav) {
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(wav);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "linkish"; b.textContent = "\u25B6 Play my recording";
+    b.addEventListener("click", () => new Audio(lastUrl).play());
+    hint.appendChild(document.createTextNode(" "));
+    hint.appendChild(b);
   }
 
   function merge(chunks) {

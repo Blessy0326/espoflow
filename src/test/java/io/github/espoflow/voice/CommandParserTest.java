@@ -45,7 +45,17 @@ class CommandParserTest {
   }
 
   @Test
+  void toleratesMisheardStart() {
+    assertThat(parser.parse("three eight the contact named anna taylor"))
+        .contains(new CreateContactCommand("Anna", "Taylor", "", ""));
+    assertThat(parser.parse("create the contact named anna taylor"))
+        .contains(new CreateContactCommand("Anna", "Taylor", "", ""));
+  }
+
+  @Test
   void ignoresOtherRequests() {
+    assertThat(parser.parse("delete the contact named anna taylor")).isEmpty();
+    assertThat(parser.parse("open the contact named anna taylor")).isEmpty();
     assertThat(parser.parse("move the opportunity to closed won")).isEmpty();
     assertThat(parser.parse("create contact")).isEmpty();
   }
